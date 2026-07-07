@@ -1,0 +1,103 @@
+{
+  "skill_name": "codetaste",
+  "evals": [
+    {
+      "id": 1,
+      "name": "haskell-多余-if-和魔法数字",
+      "description": "学生用 if-then-else 和魔法数字，该用模式匹配和 ord",
+      "prompt": "评一下这段大一学生写的 Haskell 代码品味怎么样：\n\n```haskell\nisDigit :: Char -> Bool\nisDigit c = if (ord c >= 48 && ord c <= 57) then True else False\n\nmaxOf3 :: Int -> Int -> Int -> Int\nmaxOf3 x y z = if x >= y then (if x >= z then x else z) else (if y >= z then y else z)\n```",
+      "files": [],
+      "assertions": [
+        {
+          "name": "指出魔法数字",
+          "description": "应该指出 48 和 57 是魔法数字，应该用 ord '0' 和 ord '9'"
+        },
+        {
+          "name": "指出多余 if-then-else 返回 Bool",
+          "description": "应该指出 'if cond then True else False' 直接写 cond 就行"
+        },
+        {
+          "name": "建议 maxOf3 用守卫或 maxOf2",
+          "description": "应该建议用守卫或用 maxOf2 组合，而不是嵌套 if"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "kotlin-命令式循环",
+      "description": "学生用命令式循环而不是 filter/map",
+      "prompt": "评一下这段 Kotlin 代码的品味：\n\n```kotlin\ndata class Person(val name: String, val age: Int)\n\nfun getAdults(people: List<Person>): List<String> {\n    val result = mutableListOf<String>()\n    for (p in people) {\n        if (p.age >= 18) {\n            result.add(p.name)\n        }\n    }\n    return result\n}\n```",
+      "files": [],
+      "assertions": [
+        {
+          "name": "建议 filter + map",
+          "description": "应该建议 people.filter { it.age >= 18 }.map { it.name }"
+        },
+        {
+          "name": "指出多余的可变状态",
+          "description": "应该指出 mutableListOf 在这没必要"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "c-内存问题",
+      "description": "学生有内存泄漏和魔法数字",
+      "prompt": "评一下这段 C 代码的品味：\n\n```c\n#include <stdlib.h>\n\nint* duplicate(int* arr, int n) {\n    int* new = malloc(n * 4);\n    for (int i = 0; i < n; i++) {\n        new[i] = arr[i];\n    }\n    return new;\n}\n```",
+      "files": [],
+      "assertions": [
+        {
+          "name": "指出魔法数字 4",
+          "description": "应该指出 4 应该写成 sizeof(int)"
+        },
+        {
+          "name": "指出缺少 NULL 检查",
+          "description": "应该指出 malloc 返回值没检查是否为 NULL"
+        },
+        {
+          "name": "指出缺少所有权说明",
+          "description": "应该指出调用者要负责 free，这份文档没写"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "typescript-混合风格",
+      "description": "TypeScript 里好习惯和坏习惯混在一起",
+      "prompt": "评一下这段 TypeScript 代码的品味：\n\n```typescript\nfunction processItems(items: any[]) {\n    let result = [];\n    for (let i = 0; i < items.length; i++) {\n        const item = items[i];\n        if (item != null) {\n            if (item.type === 'special') {\n                result.push(transform(item));\n            } else {\n                result.push(item);\n            }\n        }\n    }\n    return result;\n}\n```",
+      "files": [],
+      "assertions": [
+        {
+          "name": "指出 any 类型",
+          "description": "应该指出 'any[]' 要用精确类型代替"
+        },
+        {
+          "name": "建议 filter/map",
+          "description": "应该建议 items.filter(...).map(...) 或 flatMap"
+        },
+        {
+          "name": "指出空值处理",
+          "description": "应该建议用 ?? 或可选链代替 != null 判断"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "haskell-不错但有小毛病",
+      "description": "整体写得不错的 Haskell，应该高分",
+      "prompt": "评一下这段 Haskell 代码的品味：\n\n```haskell\nmodule Macro (expand) where\n\ntype KeywordDefs = [(String, String)]\n\nlookUp :: String -> [(String, a)] -> [a]\nlookUp key kvs = [v | (k, v) <- kvs, k == key]\n\nreplaceWords :: KeywordDefs -> [String] -> String\nreplaceWords defs = concatMap replaceWord\n  where\n    replaceWord w@('$':_) = head (lookUp w defs)\n    replaceWord w = w\n\nexpand :: String -> String -> String\nexpand template = expandDefs . getKeywordDefs . lines\n  where\n    getKeywordDefs = map (getDef . snd . splitText \" \") . filter (not . null)\n    getDef (keyword : def) = (keyword, unwords def)\n    expandDefs defs = replaceWords defs (uncurry combine (splitText \" \" template))\n```\n（假设 splitText 和 combine 定义在别处。）",
+      "files": [],
+      "assertions": [
+        {
+          "name": "肯定好的抽象",
+          "description": "应该指出 concatMap、列表推导式、函数组合用得好"
+        },
+        {
+          "name": "指出潜在问题",
+          "description": "应该指出 replaceWord 里用了 head（lookUp 可能返回空列表）"
+        },
+        { "name": "总分偏高", "description": "总分应该在 70-90% 之间" }
+      ]
+    }
+  ]
+}
